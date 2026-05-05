@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabarito Scan | Automatizador de Correção</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="glass-container">
+        <header>
+            <h1>Gabarito <span>Scan</span></h1>
+            <p>Sistema Inteligente de Correção Automática</p>
+        </header>
+
+        <section id="step-1" class="step active">
+            <h2><span class="number">01</span> Modo de Operação</h2>
+            <div class="mode-selector">
+                <button class="mode-btn active" id="mode-photo" onclick="setMode('photo')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Fotos Individuais
+                </button>
+                <button class="mode-btn" id="mode-pdf" onclick="setMode('pdf')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    Arquivo PDF (Lote)
+                </button>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="turma" placeholder="Ex: 3º Ano A">
+                <input type="text" id="turno" placeholder="Ex: Matutino">
+            </div>
+            <button class="btn-primary" onclick="nextStep(2)">Continuar</button>
+        </section>
+
+        <section id="step-2" class="step">
+            <div id="photo-flow-step-2">
+                <h2><span class="number">02</span> Gabarito Oficial</h2>
+                <p>Tire uma foto do gabarito com as respostas corretas.</p>
+                <div class="upload-area" id="master-upload">
+                    <input type="file" id="master-file" hidden accept="image/*">
+                    <div class="upload-content">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <span>Clique ou arraste a foto mestre</span>
+                    </div>
+                </div>
+                <div id="master-preview" class="preview"></div>
+            </div>
+
+            <div id="pdf-flow-step-2" class="hidden">
+                <h2><span class="number">02</span> Upload do PDF</h2>
+                <p>Envie o PDF contendo o gabarito e todas as provas.</p>
+                <div class="upload-area" id="pdf-upload">
+                    <input type="file" id="pdf-file" hidden accept="application/pdf">
+                    <div class="upload-content">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        <span>Selecione o arquivo PDF</span>
+                    </div>
+                </div>
+                <div id="pdf-preview" class="preview"></div>
+            </div>
+
+            <div class="actions">
+                <button class="btn-secondary" onclick="prevStep(1)">Voltar</button>
+                <button class="btn-primary" id="btn-process-main" onclick="processMain()">Processar</button>
+            </div>
+        </section>
+
+        <section id="step-3" class="step">
+            <h2><span class="number">03</span> Provas dos Alunos</h2>
+            
+            <!-- Nova área de validação do Mestre -->
+            <div id="master-confirmed-area" class="master-confirmed hidden">
+                <div class="master-header">
+                    <h4>Gabarito Mestre Validado</h4>
+                    <button class="btn-view-small" onclick="viewMasterImage()">Ver Marcações do Mestre</button>
+                </div>
+                <p>O algoritmo detectou as respostas oficiais. Verifique se as marcações azuis estão corretas.</p>
+            </div>
+
+            <p>Envie as fotos das provas dos alunos para correção.</p>
+            <div class="upload-area" id="student-upload">
+                <input type="file" id="student-file" hidden accept="image/*" multiple>
+                <div class="upload-content">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    <span>Clique para enviar várias provas</span>
+                </div>
+            </div>
+            
+            <div id="results-table" class="results-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Acertos</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-body">
+                        <!-- Resultados aparecerão aqui -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Image Preview -->
+    <div id="image-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button class="btn-close" onclick="closeModal()">&times;</button>
+            <h3>Comparativo de Correção</h3>
+            
+            <div class="modal-images-grid">
+                <div class="image-box">
+                    <span class="image-label">Gabarito Mestre</span>
+                    <img id="modal-master-image" src="" alt="Gabarito Mestre">
+                </div>
+                <div class="image-box">
+                    <span class="image-label">Prova do Aluno</span>
+                    <img id="modal-student-image" src="" alt="Prova do Aluno">
+                </div>
+            </div>
+
+            <div id="modal-details" class="comparison-container">
+                <!-- Tabela de comparação aparecerá aqui -->
+            </div>
+        </div>
+    </div>
+
+    <div id="loader" class="loader-overlay hidden">
+        <div class="spinner"></div>
+        <p>Processando imagem...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
